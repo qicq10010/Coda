@@ -133,7 +133,10 @@ final class PlayerService: ObservableObject {
     @Published private var trackResolution: (generation: Int, task: Task<Void, Never>)?
     private var qishuiPrefetch: (trackID: String, quality: AudioQuality, task: Task<Void, Never>)?
     @Published private(set) var isPlaying = false {
-        didSet { updateLyricsCursor(at: livePlaybackTime); samplePlaybackReporting() }
+        didSet {
+            updateLyricsCursor(at: livePlaybackTime); samplePlaybackReporting()
+            if oldValue, !isPlaying { BackgroundKeepAlive.shared.done() }
+        }
     }
     @Published private(set) var isBuffering = false {
         didSet { updateLyricsCursor(at: livePlaybackTime); samplePlaybackReporting() }
@@ -294,6 +297,7 @@ final class PlayerService: ObservableObject {
 
     private init() {
         sleepTimer.onDeadlineReached = { [weak self] in
+            PlaybackLog.shared.add("睡眠定时到点，暂停")
             self?.pause()
         }
         // The iPad uses the system volume control; avoid a second persisted
@@ -342,6 +346,7 @@ final class PlayerService: ObservableObject {
                       let reasonValue = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
                       let reason = AVAudioSession.RouteChangeReason(rawValue: reasonValue),
                       reason == .oldDeviceUnavailable, self.isPlaying else { return }
+                PlaybackLog.shared.add("耳机/蓝牙/车机断开，暂停（iOS 标准行为）")
                 self.pause()
             }
         }
@@ -427,6 +432,7 @@ final class PlayerService: ObservableObject {
         case .began:
             wasPlayingBeforeInterruption = isPlaying
             if isPlaying {
+                PlaybackLog.shared.add("被其他声音打断（来电、语音消息、其他 App 播放等），暂停")
                 // Freeze decoding too, so resume can restart the hardware after
                 // the system releases our audio session.
                 engine.pause()
@@ -437,9 +443,14 @@ final class PlayerService: ObservableObject {
         case .ended:
             let optionsValue = note.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0
             let options = AVAudioSession.InterruptionOptions(rawValue: optionsValue)
-            let shouldResume = wasPlayingBeforeInterruption && options.contains(.shouldResume)
+            let wasPlaying = wasPlayingBeforeInterruption
+            let shouldResume = wasPlaying && options.contains(.shouldResume)
             wasPlayingBeforeInterruption = false
-            guard shouldResume else { return }
+            guard shouldResume else {
+                if wasPlaying { PlaybackLog.shared.add("打断结束，但系统没有要求恢复播放，保持暂停") }
+                return
+            }
+            PlaybackLog.shared.add("打断结束，自动恢复播放")
             engine.play()
             isPlaying = engine.state == .playing || engine.state == .loading
             NowPlayingManager.shared.updateElapsed(progress, rate: isPlaying ? 1 : 0)
@@ -1076,6 +1087,7 @@ final class PlayerService: ObservableObject {
             if userInitiated {
                 ToastCenter.shared.show(String(localized: "已经是最后一首了"))
             } else {
+                PlaybackLog.shared.add("列表已播完（循环模式不是列表循环），停止")
                 isPlaying = false
                 NowPlayingManager.shared.updateElapsed(progress, rate: 0)
             }
@@ -1109,6 +1121,7 @@ final class PlayerService: ObservableObject {
             case .failure(let error):
                 message = error.localizedDescription
             }
+            PlaybackLog.shared.add("汽水推荐加载不到新歌，停止：\(message)")
             self.persistState()
             ToastCenter.shared.show(message)
         }
@@ -1118,6 +1131,7 @@ final class PlayerService: ObservableObject {
         scrobbleIfNeeded(completed: true)
 
         if sleepTimer.consumeEndOfCurrentTrack() {
+            PlaybackLog.shared.add("睡眠定时（播完本首）到点，停止")
             progress = duration
             updateLyricsCursor(at: duration)
             pause()
@@ -1179,6 +1193,7 @@ final class PlayerService: ObservableObject {
         scrobbled = false
         historySession = nil
         isPlaying = true
+        BackgroundKeepAlive.shared.resolving()
         lyricsCursor.activeIndex = nil
         // Before the URL is even resolved: holds the bars still rather than
         // letting them fall back to the decorative animation for the moment it
@@ -1389,7 +1404,9 @@ final class PlayerService: ObservableObject {
         let failure = playbackFailure ?? PlaybackFailure(
             platform: PlaybackSourceResolver.platformName(track), official: String(localized: "没有返回播放地址"))
         ToastCenter.shared.show(failure.message(for: track))
+        PlaybackLog.shared.add("放不了，跳过：\(track.name) — \(failure.message(for: track))")
         guard isPlaying else {
+            PlaybackLog.shared.add("放不了时播放已停止，不再往下跳")
             clearEngine()
             releaseCurrentPlaybackResources()
             return
@@ -1400,6 +1417,7 @@ final class PlayerService: ObservableObject {
             advancingAfterFailure = true
             advanceToNext(userInitiated: false)
         } else {
+            PlaybackLog.shared.add("连续 \(consecutiveFailures) 首放不了，停止")
             isPlaying = false
         }
     }
@@ -1610,6 +1628,7 @@ final class PlayerService: ObservableObject {
     private func itemBecameReady(generation: Int) {
         guard generation == resolveGeneration else { return }
         consecutiveFailures = 0
+        BackgroundKeepAlive.shared.done()
     }
 
     /// A NetEase stream or a cached file failed. The song gets one reload,

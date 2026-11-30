@@ -89,8 +89,15 @@ struct ExtrasSettingsSections: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            NavigationLink {
+                PlaybackLogView()
+            } label: {
+                Label("播放日志", systemImage: "list.bullet.rectangle")
+            }
         } header: {
             Text("播放")
+        } footer: {
+            Text("播放日志记录每次暂停、停止和跳过的原因，遇到“自己暂停了”时打开看看，也可以复制发给开发者。")
         }
     }
 }

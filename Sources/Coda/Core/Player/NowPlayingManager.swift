@@ -26,11 +26,23 @@ final class NowPlayingManager {
         }
         center.pauseCommand.addTarget { [weak player] _ in
             guard let player, player.hasCurrentTrack else { return .noActionableNowPlayingItem }
+            #if os(iOS)
+            if player.isPlaying { PlaybackLog.shared.add("收到暂停指令（锁屏、耳机按键、车机或手表）") }
+            #endif
             if player.isPlaying { player.togglePlayPause() }
             return .success
         }
         center.togglePlayPauseCommand.addTarget { [weak player] _ in
             guard let player, player.hasCurrentTrack else { return .noActionableNowPlayingItem }
+            #if os(iOS)
+            // Car stereos often send "play/pause" right as they connect; if Coda
+            // has just resumed on its own, that toggle would pause it again.
+            if player.isPlaying, HeadphoneAutoPlay.recentlyAutoResumed {
+                PlaybackLog.shared.add("刚自动恢复播放，忽略车机/耳机发来的播放暂停切换")
+                return .success
+            }
+            if player.isPlaying { PlaybackLog.shared.add("收到播放/暂停切换指令（锁屏、耳机按键、车机或手表），暂停") }
+            #endif
             player.togglePlayPause()
             return .success
         }

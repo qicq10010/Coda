@@ -95,6 +95,14 @@ final class HeadphoneAutoPlay {
 /// Several triggers (launch, route change, coda://play) can land together.
 @MainActor private var lastAutoResume: ContinuousClock.Instant?
 
+extension HeadphoneAutoPlay {
+    /// True for a few seconds after Coda resumed on its own.
+    static var recentlyAutoResumed: Bool {
+        guard let last = lastAutoResume else { return false }
+        return last.duration(to: .now) < .seconds(5)
+    }
+}
+
 extension PlayerService {
     /// Starts the current (or restored) track from where it stopped; no-op when already playing.
     func resumeIfPaused() {
@@ -102,6 +110,7 @@ extension PlayerService {
         // A restored track resolves its stream first; a second toggle meanwhile would pause it.
         if let last = lastAutoResume, last.duration(to: .now) < .seconds(4) { return }
         lastAutoResume = .now
+        PlaybackLog.shared.add("自动恢复播放：\(currentTrack?.name ?? "")")
         togglePlayPause()
     }
 }
