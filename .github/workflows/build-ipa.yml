@@ -7,10 +7,20 @@ on:
 
 jobs:
   ipa:
-    runs-on: macos-26
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+
+      - name: Select newest Xcode
+        run: |
+          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$XC" ]; then sudo xcode-select -s "$XC"; fi
+          xcodebuild -version
 
       - name: Build unsigned iOS IPA
         run: |
@@ -28,11 +38,11 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Coda-Jabari-ipa
+          name: Coda-Jabari-ipa-${{ matrix.os }}
           path: dist/Coda-Jabari.ipa
 
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: build-log
+          name: build-log-${{ matrix.os }}
           path: ${{ runner.temp }}/build.log
