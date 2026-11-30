@@ -48,6 +48,7 @@ iOS 不允许 App 被蓝牙连接直接唤醒，需要一条快捷指令自动�
 ### 致谢与许可
 
 - 原版 [Coda](https://github.com/Wow-CaiCai/Coda) 作者 Wow-CaiCai；主题与封面变色来自 [zylovehh/Coda](https://github.com/zylovehh/Coda)。
+- 修改版由 Jabari（[@qicq10010](https://github.com/qicq10010)）与 [Claude](https://claude.ai)（Anthropic）协作完成。
 - 本修改版同样以 AGPL-3.0 授权，源码即本仓库。**仅供个人学习与收藏使用**，请支持正版音乐。
 
 ---
