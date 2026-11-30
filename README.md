@@ -16,6 +16,47 @@
   <a href="https://t.me/+pn4N_e-CBCZiMTc9">加入 Telegram 交流群</a>
 </p>
 
+> [!NOTE]
+> **这是个人修改版**，基于 [Wow-CaiCai/Coda](https://github.com/Wow-CaiCai/Coda) 0.1.4，只改了 iPhone / iPad 版，Mac 版与原版相同。
+> 下方 “原版介绍” 之后的内容均来自原版。
+
+## 修改版新增功能
+
+| 功能 | 说明 | 在哪里 |
+| --- | --- | --- |
+| 🎧 连耳机 / 车机自动播放 | 戴上 AirPods、插上有线耳机或连上车机蓝牙，自动接着上次的歌和进度播放 | 设置 → 耳机与车载 |
+| 🚗 车载模式 | 大按钮、大字歌词、屏幕常亮，横屏竖屏都能用，适合放在车载支架上 | 播放页 “···” 菜单 |
+| 💾 存到 NAS | 把正在播放的歌连同封面、歌词、标签存进自己 NAS 的曲库（需部署 [nas-receiver](Extras/nas-receiver)） | 播放页 “···” 菜单 |
+| 🔗 `coda://` 链接 | `coda://play` `pause` `toggle` `next` `previous` `car` `nas`，可在快捷指令里调用 | 快捷指令 → 打开 URL |
+| 🎨 主题 | 默认 / 自定颜色 / Midnight / Sunset，播放页跟随封面变色（移植自 [zylovehh/Coda](https://github.com/zylovehh/Coda)） | 设置 → 主题 |
+
+### 下载与安装
+
+- **下载**：[Coda-Jabari.ipa](https://github.com/qicq10010/Coda/releases/download/latest/Coda-Jabari.ipa)（每次更新代码自动编译，地址不变）
+- **安装**：IPA 未签名，用爱思助手、Sideloadly、轻松签等工具签名安装。用同一个工具覆盖安装可保留数据。
+
+### 连上车 / 耳机自动播放
+
+iOS 不允许 App 被蓝牙连接直接唤醒，需要一条快捷指令自动化：
+
+1. 快捷指令 → 自动化 → 新建 → **蓝牙** → 勾选车机和耳机 → 已连接 → **立即运行**
+2. 动作只放一个：**打开 URL** → `coda://play`（想直接进车载模式填 `coda://car`）
+3. 在 Coda 的 “设置 → 耳机与车载” 打开 “连接耳机或车机时自动播放”
+
+### 与原版的区别
+
+- 汽水等平台的歌只有试听片段时，会依次尝试 **自定义音源 → 其他平台**。修改版和原版 0.1.4 一样**没有内置第三方音源**，需要在 “设置 → 自定义音源” 自己导入。
+- 其余功能与原版一致，原版更新后会尽量同步。
+
+### 致谢与许可
+
+- 原版 [Coda](https://github.com/Wow-CaiCai/Coda) 作者 Wow-CaiCai；主题与封面变色来自 [zylovehh/Coda](https://github.com/zylovehh/Coda)。
+- 本修改版同样以 AGPL-3.0 授权，源码即本仓库。**仅供个人学习与收藏使用**，请支持正版音乐。
+
+---
+
+<h2 align="center">原版介绍</h2>
+
 <p align="center">
   <img src="docs/assets/screenshots/mac/player.png" width="88%" alt="Mac 正在播放：同步歌词与流动背景">
 </p>
