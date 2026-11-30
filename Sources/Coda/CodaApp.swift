@@ -10,6 +10,8 @@ public struct CodaApp: App {
     @StateObject private var settings = SettingsManager.shared
     @StateObject private var toasts = ToastCenter.shared
     @StateObject private var shortcuts = ShortcutManager.shared
+    /// 换主题时整棵视图树跟着刷新（强调色、背景）。
+    @StateObject private var codaTheme = CodaThemeManager.shared
     @Environment(\.openWindow) private var openWindow
 
     public init() {}

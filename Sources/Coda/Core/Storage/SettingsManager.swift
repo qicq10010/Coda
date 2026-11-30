@@ -117,6 +117,7 @@ final class SettingsManager: ObservableObject {
         static let desktopLyricsCentered = "settings.desktopLyricsCentered"
         static let mainWindowAmbientBackground = "settings.showMainWindowAmbientBackground"
         static let mainWindowAmbientBackgroundIntensity = "settings.mainWindowAmbientBackgroundIntensity"
+        static let coverReactiveColors = "settings.coverReactiveColors"
         static let enableAudioCache = "settings.enableAudioCache"
         static let audioCacheSizeMB = "settings.audioCacheSizeMB"
         static let audioCacheAutomatic = "settings.audioCacheAutomatic"
@@ -287,6 +288,11 @@ final class SettingsManager: ObservableObject {
     }
     #endif
 
+    /// 播放页是否跟随封面变色。关了播放页就用主题的颜色。
+    @Published var coverReactiveColors: Bool {
+        didSet { UserDefaults.standard.set(coverReactiveColors, forKey: Keys.coverReactiveColors) }
+    }
+
     /// Lock the desktop-lyrics capsule to the horizontal centre of the screen
     /// instead of the free-drag position (#48).
     @Published var desktopLyricsCentered: Bool {
@@ -359,6 +365,7 @@ final class SettingsManager: ObservableObject {
         nasToken = defaults.string(forKey: Keys.nasToken) ?? ""
         #endif
         desktopLyricsCentered = defaults.object(forKey: Keys.desktopLyricsCentered) as? Bool ?? false
+        coverReactiveColors = defaults.object(forKey: Keys.coverReactiveColors) as? Bool ?? true
         defaults.set(false, forKey: Keys.mainWindowAmbientBackground)
         let storedAmbientBackgroundIntensity = defaults.object(
             forKey: Keys.mainWindowAmbientBackgroundIntensity

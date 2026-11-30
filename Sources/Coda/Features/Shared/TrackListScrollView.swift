@@ -30,7 +30,8 @@ struct MusicLibraryTrackLayout: DynamicProperty {
     static let dividedColumnSpacing = Theme.Layout.dividedColumnSpacing
     /// Balance the visible duration and rank labels, whose text has unequal side bearings.
     static let columnSeparatorOpticalOffset: CGFloat = 6
-    var background: Color { usesPanel ? Theme.LikedMusic.background(colorScheme) : Platform.windowBackgroundColor }
+    /// 窗口已经在每个页面后面画了主题背景，面板不能再盖一层不透明底色。
+    var background: Color { usesPanel ? .clear : Platform.windowBackgroundColor }
 }
 
 /// Shared thin rule for library headers and the text area of song rows.

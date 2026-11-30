@@ -149,9 +149,8 @@ struct DetailArtworkBackground: ViewModifier {
                         .clipped()
                     }
                     .ignoresSafeArea().accessibilityHidden(true)
-                } else {
-                    Theme.LikedMusic.background(systemScheme)
                 }
+                // 没有封面背景时不画东西，透出窗口的主题背景。
             }
             .preference(key: AppPageBackgroundKey.self,
                         value: usesArtworkBackground ? palette.background : nil)

@@ -803,6 +803,8 @@ public struct IOSMainWindow: View {
     @StateObject private var updater = IOSUpdater.shared
     @StateObject private var artworkStore = NowPlayingArtworkStore()
     @ObservedObject private var carMode = CarModeController.shared
+    /// 换主题时整棵视图树跟着刷新（强调色、背景）。
+    @ObservedObject private var codaTheme = CodaThemeManager.shared
     @State private var pendingPlayerDestination: (() -> Void)?
     @Namespace private var nowPlayingTransition
     @Environment(\.colorScheme) private var systemColorScheme
@@ -1107,7 +1109,11 @@ public struct IOSMainWindow: View {
         @ViewBuilder _ content: () -> Content
     ) -> some View {
         NavigationStack(path: binding(for: tab)) {
-            content().appDestinations()
+            // 主题背景画在页面这一层：TabView / NavigationStack 底下的 UIKit 容器
+            // 会涂不透明系统底色，垫在外面会被盖住。详情页的封面背景画在它上面。
+            content()
+                .background(CodaThemeBackgroundView())
+                .appDestinations()
         }
     }
 

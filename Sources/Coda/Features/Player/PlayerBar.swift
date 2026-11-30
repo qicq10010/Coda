@@ -438,6 +438,8 @@ struct PlayerTransportControls: View {
     var height: CGFloat = 64
     /// The split player lets glyphs grow with its cover.
     var maxGlyphScale: CGFloat = 1
+    /// 按钮颜色；默认白色。播放页传封面主色或主题色进来。
+    var tint: Color = PlayerControlAppearance.tint
 
     private var glyphScale: CGFloat { min(maxGlyphScale, width / 280) }
 
@@ -470,21 +472,21 @@ struct PlayerTransportControls: View {
             PlayerTransportButton(
                 icon: player.isFMMode ? "trash" : orderIcon,
                 label: player.isFMMode ? "不喜欢" : "随机播放",
-                size: 17 * glyphScale, width: width / 5, height: height,
+                size: 17 * glyphScale, width: width / 5, tint: tint, height: height,
                 active: !player.isFMMode && orderActive
             ) {
                 if player.isFMMode { player.fmTrash() } else { cycleOrder() }
             }
             PlayerTransportButton(icon: "backward.fill", label: "上一首", size: 28 * glyphScale,
-                                  width: width / 5, height: height, disabled: player.isFMMode, action: player.previous)
+                                  width: width / 5, tint: tint, height: height, disabled: player.isFMMode, action: player.previous)
             PlayerPlayPauseButton(isPlaying: player.isPlaying, isLoading: player.showsPlaybackLoading,
-                                  size: 40 * glyphScale, width: width / 5, height: height,
+                                  size: 40 * glyphScale, width: width / 5, tint: tint, height: height,
                                   action: player.togglePlayPause)
                 .accessibilityIdentifier("iPadPlayPauseButton")
             PlayerTransportButton(icon: "forward.fill", label: "下一首", size: 28 * glyphScale,
-                                  width: width / 5, height: height, action: player.next)
+                                  width: width / 5, tint: tint, height: height, action: player.next)
             PlayerTransportButton(icon: player.repeatMode == .one ? "repeat.1" : "repeat",
-                                  label: "循环模式", size: 17 * glyphScale, width: width / 5, height: height,
+                                  label: "循环模式", size: 17 * glyphScale, width: width / 5, tint: tint, height: height,
                                   active: player.repeatMode != .off, disabled: player.isFMMode,
                                   action: player.cycleRepeatMode)
         }
