@@ -66,7 +66,7 @@ struct CodaLyricsLiveActivity: Widget {
     }
 }
 
-/// One lyric line; it scrolls up into place when the line changes (iOS 17+).
+/// One lyric line; it scrolls up into place when the line changes.
 private struct LyricText: View {
     let text: String
     let size: CGFloat
@@ -79,11 +79,10 @@ private struct LyricText: View {
             .foregroundStyle(color)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
-        if #available(iOS 17.0, *) {
-            label.contentTransition(.push(from: .bottom))
-        } else {
-            label
-        }
+        // A new identity per line, so the change animates as a push up.
+        label
+            .id(text)
+            .transition(.push(from: .bottom))
     }
 }
 
