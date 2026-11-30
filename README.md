@@ -2,49 +2,46 @@
   <img src="docs/assets/icon.png" width="128" alt="Coda 图标">
 </p>
 
-<h1 align="center">Coda</h1>
+<h1 align="center">Coda · NAS 版</h1>
 
-<h3 align="center">好的音乐，没有“围墙”</h3>
-
-<p align="center">面向 Mac、iPhone 与 iPad 的原生 SwiftUI 音乐客户端。</p>
+<h3 align="center">在线听到的好歌，一键存进自己的 NAS</h3>
 
 <p align="center">
-  macOS 15+ · iOS / iPadOS 16+ · 开源免费
+  基于 <a href="https://github.com/Wow-CaiCai/Coda">Coda</a> 的 iPhone / iPad 修改版：多平台在线听歌 + 自建 NAS 曲库，下架、变灰、只剩试听都不怕。
 </p>
 
+<p align="center">
+  iOS / iPadOS 16+ · 开源免费 ·
+  <a href="https://github.com/qicq10010/Coda/releases/download/latest/Coda-Jabari.ipa"><b>下载 IPA</b></a> ·
+  <a href="Extras/nas-receiver/README.md"><b>NAS 部署教程</b></a>
+</p>
 
 > [!NOTE]
 > **这是个人修改版**，基于 [Wow-CaiCai/Coda](https://github.com/Wow-CaiCai/Coda) 0.1.4，只改了 iPhone / iPad 版，Mac 版与原版相同。
 > 下方 “原版介绍” 之后的内容均来自原版。
 
-## 修改版新增功能
+## 🗄️ 核心功能：你的音乐，存在你自己的 NAS 里
 
-| 功能 | 说明 | 在哪里 |
+> 原版没有的功能。平台的歌今天能听，明天可能就下架、变灰、只剩 30 秒试听。听到喜欢的就存一份到 NAS，以后一直能播。
+
+| | 功能 | 说明 |
 | --- | --- | --- |
-| 🎧 连耳机 / 车机自动播放 | 戴上 AirPods、插上有线耳机或连上车机蓝牙，自动接着上次的歌和进度播放 | 设置 → 耳机与车载 |
-| 🚗 车载模式 | 大按钮、大字歌词、屏幕常亮，横屏竖屏都能用，适合放在车载支架上 | 播放页 “···” 菜单 |
-| 💾 存到 NAS | 把正在播放的歌连同封面、歌词、标签存进自己 NAS 的曲库，按 歌手/专辑 整理；可设置收藏时自动存。需要在 NAS 上部署一个小服务，见 [NAS 部署教程](Extras/nas-receiver/README.md) | 播放页 “···” 菜单 / 设置 → NAS |
-| 🗄️ NAS 兜底播放 | 没版权或只有试听的歌，先在 NAS 曲库里找同一首直接播（整个音乐目录都会被索引，不只是存进去的歌） | 设置 → NAS |
-| ⏭️ 一直跳过 | 放不了的歌一直往下找，不会连续 5 首失败就停 | 设置 → 播放 |
-| 🔗 `coda://` 链接 | `coda://play` `pause` `toggle` `next` `previous` `car` `nas`，可在快捷指令里调用 | 快捷指令 → 打开 URL |
-| 🎨 主题 | 默认 / 自定颜色 / Midnight / Sunset，播放页跟随封面变色（移植自 [zylovehh/Coda](https://github.com/zylovehh/Coda)） | 设置 → 主题 |
+| 💾 | **一键存到 NAS** | 播放页 “···” → “存到 NAS”。音频、**封面、歌词（.lrc）、标签**一起存，自动整理成 `歌手/专辑/歌手 - 歌名.flac` |
+| ❤️ | **收藏自动存** | 打开开关后，给正在播放的歌点收藏，自动存一份到 NAS，不用每次手动 |
+| 🔁 | **放不了自动从 NAS 播** | 遇到没版权、VIP 只给试听的歌，Coda **先去 NAS 曲库找同一首**，找到就直接播完整版，排在所有音源前面 |
+| 📚 | **整个曲库都能用** | NAS 上整个音乐文件夹都会被索引，原来就存在 NAS 里的歌也能被 Coda 找到并播放 |
+| 🔌 | **和其他服务通用** | 存进去的是普通音乐文件，Jellyfin、Navidrome、any-listen、Plex 等读同一个文件夹的服务都能直接用 |
 
-### 下载与安装
+```mermaid
+flowchart LR
+    A[在 Coda 里听歌] -->|喜欢 / 收藏| B[(你的 NAS 曲库)]
+    C[歌曲变灰 / 只剩试听] --> D{NAS 里有吗？}
+    D -->|有| E[直接播 NAS 上的完整版]
+    D -->|没有| F[自定义音源 → 其他平台]
+    B -.-> D
+```
 
-- **下载**：[Coda-Jabari.ipa](https://github.com/qicq10010/Coda/releases/download/latest/Coda-Jabari.ipa)（每次更新代码自动编译，地址不变）
-- **安装**：IPA 未签名，用爱思助手、Sideloadly、轻松签等工具签名安装。用同一个工具覆盖安装可保留数据。
-
-### 连上车 / 耳机自动播放
-
-iOS 不允许 App 被蓝牙连接直接唤醒，需要一条快捷指令自动化：
-
-1. 快捷指令 → 自动化 → 新建 → **蓝牙** → 勾选车机和耳机 → 已连接 → **立即运行**
-2. 动作只放一个：**打开 URL** → `coda://play`（想直接进车载模式填 `coda://car`）
-3. 在 Coda 的 “设置 → 耳机与车载” 打开 “连接耳机或车机时自动播放”
-
-### 搭配 NAS 使用
-
-“存到 NAS” 和 “NAS 兜底播放” 需要在 NAS（绿联、群晖、飞牛、Unraid 等能跑 Docker 的设备）上部署一个小服务，大约 10 分钟：
+**部署很简单**：NAS 上跑一个小服务（绿联、群晖、飞牛、威联通、Unraid 等能跑 Docker 的都可以），大约 10 分钟：
 
 1. 把 [`Extras/nas-receiver`](Extras/nas-receiver) 里的三个文件放到 NAS 上
 2. 改好 `docker-compose.yml` 里的令牌、用户 ID 和音乐文件夹
@@ -53,12 +50,36 @@ iOS 不允许 App 被蓝牙连接直接唤醒，需要一条快捷指令自动�
 
 👉 **[完整部署教程（含外网访问、常见问题）](Extras/nas-receiver/README.md)**
 
-### 与原版的区别
+## 其他新增功能
 
-- 汽水等平台的歌只有试听片段时，会依次尝试 **自定义音源 → 其他平台**。修改版和原版 0.1.4 一样**没有内置第三方音源**，需要在 “设置 → 自定义音源” 自己导入。
+| 功能 | 说明 | 在哪里 |
+| --- | --- | --- |
+| 🎧 连耳机 / 车机自动播放 | 戴上 AirPods、插上有线耳机或连上车机蓝牙，自动接着上次的歌和进度播放 | 设置 → 耳机与车载 |
+| 🚗 车载模式 | 大按钮、大字歌词、屏幕常亮，横屏竖屏都能用，适合放在车载支架上 | 播放页 “···” 菜单 |
+| ⏭️ 一直跳过 | 放不了的歌一直往下找，不会连续 5 首失败就停 | 设置 → 播放 |
+| 🔗 `coda://` 链接 | `coda://play` `pause` `toggle` `next` `previous` `car` `nas`，可在快捷指令里调用 | 快捷指令 → 打开 URL |
+| 🎨 主题 | 默认 / 自定颜色 / Midnight / Sunset，播放页跟随封面变色（移植自 [zylovehh/Coda](https://github.com/zylovehh/Coda)） | 设置 → 主题 |
+
+## 下载与安装
+
+- **下载**：[Coda-Jabari.ipa](https://github.com/qicq10010/Coda/releases/download/latest/Coda-Jabari.ipa)（每次更新代码自动编译，地址不变）
+- **安装**：IPA 未签名，用爱思助手、Sideloadly、轻松签等工具签名安装。用同一个工具覆盖安装可保留数据。
+
+## 连上车 / 耳机自动播放
+
+iOS 不允许 App 被蓝牙连接直接唤醒，需要一条快捷指令自动化：
+
+1. 快捷指令 → 自动化 → 新建 → **蓝牙** → 勾选车机和耳机 → 已连接 → **立即运行**
+2. 动作只放一个：**打开 URL** → `coda://play`（想直接进车载模式填 `coda://car`）
+3. 在 Coda 的 “设置 → 耳机与车载” 打开 “连接耳机或车机时自动播放”
+
+## 与原版的区别
+
+- 歌曲放不了时的查找顺序：**我的 NAS → 自定义音源 → 其他平台**（原版没有 NAS 这一步）。
+- 和原版 0.1.4 一样**没有内置第三方音源**，需要的话在 “设置 → 自定义音源” 自己导入。
 - 其余功能与原版一致，原版更新后会尽量同步。
 
-### 致谢与许可
+## 致谢与许可
 
 - 原版 [Coda](https://github.com/Wow-CaiCai/Coda) 作者 Wow-CaiCai；主题与封面变色来自 [zylovehh/Coda](https://github.com/zylovehh/Coda)。
 - 修改版由 Jabari（[@qicq10010](https://github.com/qicq10010)）与 [Claude](https://claude.ai)（Anthropic）协作完成。
