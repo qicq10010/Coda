@@ -17,7 +17,7 @@
 </p>
 
 > [!NOTE]
-> **这是个人修改版**，基于 [Wow-CaiCai/Coda](https://github.com/Wow-CaiCai/Coda) 0.1.4，只改了 iPhone / iPad 版，Mac 版与原版相同。
+> **这是个人修改版**，基于 [Wow-CaiCai/Coda](https://github.com/Wow-CaiCai/Coda) 0.1.4，只提供 iPhone / iPad 安装包；需要 Mac 版请使用原版。
 > 下方 “原版介绍” 之后的内容均来自原版。
 
 ## 🗄️ 核心功能：用 NAS 管理你的个人曲库
