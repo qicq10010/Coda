@@ -5,13 +5,17 @@ on:
   push:
     branches: [jabari-extras]
 
+permissions:
+  contents: write
+
 jobs:
   ipa:
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15-intel, macos-15, macos-26]
+        # arm64 macOS runners are often out of capacity; Intel ones start right away.
+        os: [macos-15-intel]
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -46,3 +50,12 @@ jobs:
         with:
           name: build-log-${{ matrix.os }}
           path: ${{ runner.temp }}/build.log
+
+      - name: Publish to the "latest" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag -R "$GITHUB_REPOSITORY" || true
+          gh release create latest dist/Coda-Jabari.ipa -R "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "Coda (Jabari) $(date +%F)" \
+            --notes "自动构建：连耳机自动播放、车载模式、存到 NAS、coda:// 链接。未签名，用爱思助手 / Sideloadly / 轻松签安装。"
