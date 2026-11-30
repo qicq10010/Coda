@@ -50,36 +50,70 @@ struct CarModeView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            let landscape = geometry.size.width > geometry.size.height
-            ZStack {
-                background
-                VStack(spacing: landscape ? 12 : 24) {
-                    topBar
-                    if landscape {
-                        HStack(spacing: 28) {
-                            artwork(side: min(geometry.size.height * 0.5, 260))
-                            VStack(alignment: .leading, spacing: 14) {
-                                trackInfo(alignment: .leading)
-                                lyricLine(alignment: .leading)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                    } else {
-                        Spacer(minLength: 0)
-                        artwork(side: min(geometry.size.width * 0.62, 300))
-                        trackInfo(alignment: .center)
-                        lyricLine(alignment: .center)
-                        Spacer(minLength: 0)
-                    }
-                    transportControls(compact: landscape)
-                    secondaryControls
+            let size = geometry.size
+            let landscape = size.width > size.height
+            Group {
+                if landscape {
+                    landscapeLayout(size: size)
+                } else {
+                    portraitLayout(size: size)
                 }
-                .padding(.horizontal, landscape ? 40 : 24)
-                .padding(.vertical, landscape ? 12 : 20)
             }
+            // Pin the layout to the screen; nothing inside may grow past it.
+            .frame(width: size.width, height: size.height)
         }
+        // The blurred cover lives in a background so its scaled-to-fill size
+        // can never stretch the layout (that pushed everything off screen).
+        .background { background }
         .preferredColorScheme(.dark)
         .accessibilityIdentifier("carMode")
+    }
+
+    /// Portrait: everything in one centred column.
+    private func portraitLayout(size: CGSize) -> some View {
+        let side = min(size.width - 80, size.height * 0.34, 320)
+        return VStack(spacing: 0) {
+            topBar
+            Spacer(minLength: 12)
+            artwork(side: side)
+            Spacer(minLength: 16)
+            trackInfo(alignment: .center)
+            lyricLine(alignment: .center)
+                .padding(.top, 12)
+            Spacer(minLength: 16)
+            transportControls(width: size.width - 48, compact: false)
+            secondaryControls(compact: false)
+                .padding(.top, 20)
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 8)
+        .padding(.bottom, 16)
+    }
+
+    /// Landscape: cover on the left, text and controls on the right, so the
+    /// short screen height only has to fit one column of controls.
+    private func landscapeLayout(size: CGSize) -> some View {
+        let side = min(size.height - 32, size.width * 0.38, 340)
+        let rightWidth = max(size.width - side - 32 - 48, 200)
+        return HStack(spacing: 32) {
+            artwork(side: side)
+                .overlay(alignment: .topLeading) {
+                    closeButton(compact: true).padding(10)
+                }
+            VStack(alignment: .leading, spacing: 0) {
+                trackInfo(alignment: .leading)
+                lyricLine(alignment: .leading)
+                    .padding(.top, 8)
+                Spacer(minLength: 8)
+                transportControls(width: rightWidth, compact: true)
+                secondaryControls(compact: true)
+                    .padding(.top, 12)
+            }
+            .frame(width: rightWidth)
+            .frame(maxHeight: .infinity)
+        }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 16)
     }
 
     // MARK: - Pieces
@@ -90,33 +124,39 @@ struct CarModeView: View {
     }
 
     private var background: some View {
-        ZStack {
-            Color.black
-            CachedAsyncImage(url: coverURL, animated: true) { Color.black }
-                .scaledToFill()
-                .blur(radius: 60)
-                .opacity(0.45)
+        Color.black
+            .overlay {
+                CachedAsyncImage(url: coverURL, animated: true) { Color.black }
+                    .scaledToFill()
+                    .blur(radius: 60)
+                    .opacity(0.45)
+            }
+            .clipped()
+            .ignoresSafeArea()
+    }
+
+    private func closeButton(compact: Bool) -> some View {
+        Button { CarModeController.shared.close() } label: {
+            Image(systemName: "chevron.down")
+                .font(.system(size: compact ? 20 : 24, weight: .bold))
+                .foregroundStyle(.white)
+                .frame(width: compact ? 48 : 56, height: compact ? 48 : 56)
+                .background(.black.opacity(0.35), in: Circle())
         }
-        .ignoresSafeArea()
+        .buttonStyle(.plain)
+        .accessibilityLabel("退出车载模式")
     }
 
     private var topBar: some View {
-        HStack {
-            Button { CarModeController.shared.close() } label: {
-                Image(systemName: "chevron.down")
-                    .font(.system(size: 26, weight: .bold))
-                    .frame(width: 64, height: 64)
-                    .background(.white.opacity(0.12), in: Circle())
-            }
-            .accessibilityLabel("退出车载模式")
-            Spacer()
+        ZStack {
             Label("车载模式", systemImage: "car.fill")
                 .font(.headline)
                 .foregroundStyle(.white.opacity(0.7))
-            Spacer()
-            Color.clear.frame(width: 64, height: 64)
+            HStack {
+                closeButton(compact: false)
+                Spacer()
+            }
         }
-        .foregroundStyle(.white)
     }
 
     private func artwork(side: CGFloat) -> some View {
@@ -133,9 +173,9 @@ struct CarModeView: View {
     private func trackInfo(alignment: HorizontalAlignment) -> some View {
         VStack(alignment: alignment, spacing: 6) {
             Text(player.currentTrack?.name ?? "没有正在播放的歌曲")
-                .font(.system(size: 32, weight: .bold))
+                .font(.system(size: 30, weight: .bold))
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.5)
             Text(player.currentTrack?.artistNames ?? "")
                 .font(.system(size: 22, weight: .medium))
                 .foregroundStyle(.white.opacity(0.7))
@@ -153,7 +193,7 @@ struct CarModeView: View {
             return lines[index].text
         }()
         Text(text)
-            .font(.system(size: 26, weight: .semibold))
+            .font(.system(size: 24, weight: .semibold))
             .foregroundStyle(Theme.accent)
             .lineLimit(2)
             .minimumScaleFactor(0.7)
@@ -162,9 +202,10 @@ struct CarModeView: View {
             .animation(.easeInOut(duration: 0.25), value: text)
     }
 
-    private func transportControls(compact: Bool) -> some View {
-        let side: CGFloat = compact ? 84 : 100
-        return HStack(spacing: compact ? 36 : 24) {
+    private func transportControls(width: CGFloat, compact: Bool) -> some View {
+        // Play button is 1.3× the others; two gaps of 0.25× each.
+        let side = min(compact ? 76 : 96, width / 3.8)
+        return HStack(spacing: side * 0.25) {
             bigButton("backward.fill", side: side, label: "上一首") { player.previous() }
                 .disabled(player.isFMMode)
             bigButton(player.isPlaying ? "pause.fill" : "play.fill", side: side * 1.3,
@@ -173,26 +214,26 @@ struct CarModeView: View {
             }
             bigButton("forward.fill", side: side, label: "下一首") { player.next() }
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: compact ? .leading : .center)
     }
 
-    private var secondaryControls: some View {
-        HStack(spacing: 20) {
+    private func secondaryControls(compact: Bool) -> some View {
+        HStack(spacing: 14) {
             if let track = player.currentTrack {
                 let liked = account.isLiked(track.id)
                 pillButton(liked ? "heart.fill" : "heart", title: liked ? "已收藏" : "收藏",
-                           tint: liked ? .pink : .white) {
+                           tint: liked ? .pink : .white, compact: compact) {
                     Task { await account.toggleLike(trackID: track.id) }
                 }
                 let uploading = nas.uploadingTrackIDs.contains(track.id)
                 pillButton(uploading ? "arrow.up.circle.fill" : "externaldrive.badge.plus",
-                           title: uploading ? "上传中…" : "存到 NAS", tint: .white) {
+                           title: uploading ? "上传中…" : "存到 NAS", tint: .white, compact: compact) {
                     Task { await NASUploader.shared.saveCurrentTrack() }
                 }
                 .disabled(uploading)
             }
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: compact ? .leading : .center)
     }
 
     private func bigButton(_ symbol: String, side: CGFloat, label: String, prominent: Bool = false,
@@ -209,14 +250,15 @@ struct CarModeView: View {
         .accessibilityLabel(label)
     }
 
-    private func pillButton(_ symbol: String, title: String, tint: Color,
+    private func pillButton(_ symbol: String, title: String, tint: Color, compact: Bool,
                             action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Label(title, systemImage: symbol)
-                .font(.system(size: 20, weight: .semibold))
+                .font(.system(size: compact ? 17 : 19, weight: .semibold))
+                .lineLimit(1)
                 .foregroundStyle(tint)
-                .padding(.horizontal, 26)
-                .frame(height: 60)
+                .padding(.horizontal, compact ? 18 : 22)
+                .frame(height: compact ? 48 : 56)
                 .background(.white.opacity(0.12), in: Capsule())
         }
         .buttonStyle(.plain)
