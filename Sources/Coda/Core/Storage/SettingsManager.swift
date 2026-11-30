@@ -113,6 +113,9 @@ final class SettingsManager: ObservableObject {
         static let autoPlayOnHeadphones = "settings.autoPlayOnHeadphones"
         static let nasServerURL = "settings.nasServerURL"
         static let nasToken = "settings.nasToken"
+        static let nasPlayback = "settings.nasPlayback"
+        static let autoSaveLikedToNAS = "settings.autoSaveLikedToNAS"
+        static let keepSkippingFailures = "settings.keepSkippingFailures"
         #endif
         static let desktopLyricsCentered = "settings.desktopLyricsCentered"
         static let mainWindowAmbientBackground = "settings.showMainWindowAmbientBackground"
@@ -286,6 +289,21 @@ final class SettingsManager: ObservableObject {
     @Published var nasToken: String {
         didSet { UserDefaults.standard.set(nasToken, forKey: Keys.nasToken) }
     }
+
+    /// Songs that will not play are looked up in the NAS library first (NASUnblockSource).
+    @Published var nasPlayback: Bool {
+        didSet { UserDefaults.standard.set(nasPlayback, forKey: Keys.nasPlayback) }
+    }
+
+    /// Liking the song that is playing also saves it to the NAS.
+    @Published var autoSaveLikedToNAS: Bool {
+        didSet { UserDefaults.standard.set(autoSaveLikedToNAS, forKey: Keys.autoSaveLikedToNAS) }
+    }
+
+    /// Keep skipping unplayable songs through the whole queue instead of stopping after five.
+    @Published var keepSkippingFailures: Bool {
+        didSet { UserDefaults.standard.set(keepSkippingFailures, forKey: Keys.keepSkippingFailures) }
+    }
     #endif
 
     /// 播放页是否跟随封面变色。关了播放页就用主题的颜色。
@@ -363,6 +381,9 @@ final class SettingsManager: ObservableObject {
         autoPlayOnHeadphones = defaults.bool(forKey: Keys.autoPlayOnHeadphones)
         nasServerURL = defaults.string(forKey: Keys.nasServerURL) ?? ""
         nasToken = defaults.string(forKey: Keys.nasToken) ?? ""
+        nasPlayback = defaults.object(forKey: Keys.nasPlayback) as? Bool ?? true
+        autoSaveLikedToNAS = defaults.bool(forKey: Keys.autoSaveLikedToNAS)
+        keepSkippingFailures = defaults.bool(forKey: Keys.keepSkippingFailures)
         #endif
         desktopLyricsCentered = defaults.object(forKey: Keys.desktopLyricsCentered) as? Bool ?? false
         coverReactiveColors = defaults.object(forKey: Keys.coverReactiveColors) as? Bool ?? true

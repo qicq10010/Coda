@@ -58,10 +58,39 @@ struct ExtrasSettingsSections: View {
                 }
             }
             .disabled(pinging || settings.nasServerURL.trimmingCharacters(in: .whitespaces).isEmpty)
+            Toggle(isOn: $settings.nasPlayback) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.tight) {
+                    Text("放不了时从 NAS 找")
+                    Text("没版权或只有试听的歌，先在 NAS 曲库里找同一首来播")
+                        .font(Theme.Typography.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            Toggle(isOn: $settings.autoSaveLikedToNAS) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.tight) {
+                    Text("收藏时自动存到 NAS")
+                    Text("给正在播放的歌点收藏，同时存一份到 NAS")
+                        .font(Theme.Typography.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
         } header: {
             Text("NAS")
         } footer: {
-            Text("播放页“更多”菜单里的“存到 NAS”会把当前歌曲连同封面、歌词存进 NAS 曲库。服务端见仓库 Extras/nas-receiver。仅供个人收藏使用。")
+            Text("播放页“更多”菜单里的“存到 NAS”会把当前歌曲连同封面、歌词存进 NAS 曲库。服务端见仓库 Extras/nas-receiver（需更新到第 2 版才能从 NAS 播放）。仅供个人收藏使用。")
+        }
+
+        Section {
+            Toggle(isOn: $settings.keepSkippingFailures) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.tight) {
+                    Text("一直跳过放不了的歌")
+                    Text("默认连续 5 首放不了就停止；打开后会把整个列表试一遍")
+                        .font(Theme.Typography.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        } header: {
+            Text("播放")
         }
     }
 }

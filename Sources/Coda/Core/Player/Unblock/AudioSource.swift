@@ -4,6 +4,8 @@ import Foundation
 /// custom sources, or one of the app's own platforms other than the track's own.
 enum AudioSourceID: String, CaseIterable, Hashable, Sendable {
     case custom
+    /// The user's own NAS library (Extras/nas-receiver).
+    case nas
     case netease
     case qq
     case kugou
@@ -22,7 +24,7 @@ enum AudioSourceID: String, CaseIterable, Hashable, Sendable {
 
     var platform: MusicProvider? {
         switch self {
-        case .custom: return nil
+        case .custom, .nas: return nil
         case .netease: return .netease
         case .qq: return .qq
         case .kugou: return .kugou
@@ -33,11 +35,12 @@ enum AudioSourceID: String, CaseIterable, Hashable, Sendable {
     var displayName: String {
         switch self {
         case .custom: return "自定义音源"
+        case .nas: return "我的 NAS"
         default: return platform?.name ?? rawValue
         }
     }
 
-    /// Imported sources: no account, tried before the platforms.
+    /// Imported sources and the NAS: no account, tried before the platforms.
     var isImported: Bool { platform == nil }
 }
 

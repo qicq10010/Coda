@@ -266,6 +266,13 @@ final class AccountStore: ObservableObject {
         let scope = offlineScope
         // Optimistic update
         if like { likedTrackIDs.insert(trackID) } else { likedTrackIDs.remove(trackID) }
+        #if os(iOS)
+        // Liking the song that is playing can also keep a copy on the NAS.
+        if like, SettingsManager.shared.autoSaveLikedToNAS, NASUploader.shared.isConfigured,
+           PlayerService.shared.currentTrack?.id == trackID {
+            Task { await NASUploader.shared.saveCurrentTrack() }
+        }
+        #endif
         do {
             try await NeteaseAPI.likeTrack(id: trackID, like: like)
         } catch {

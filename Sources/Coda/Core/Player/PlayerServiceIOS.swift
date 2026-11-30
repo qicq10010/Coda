@@ -1394,7 +1394,9 @@ final class PlayerService: ObservableObject {
             releaseCurrentPlaybackResources()
             return
         }
-        if consecutiveFailures < 5 {
+        // Normally stop after five in a row; with "keep skipping" on, try the whole queue once.
+        let limit = SettingsManager.shared.keepSkippingFailures ? max(5, queue.count) : 5
+        if consecutiveFailures < limit {
             advancingAfterFailure = true
             advanceToNext(userInitiated: false)
         } else {

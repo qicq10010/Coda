@@ -87,8 +87,9 @@ final class NASUploader: ObservableObject {
             Self.authorize(&request, token: SettingsManager.shared.nasToken)
             let (data, response) = try await URLSession.shared.data(for: request)
             let code = (response as? HTTPURLResponse)?.statusCode ?? 0
-            let body = String(data: data, encoding: .utf8) ?? ""
-            if code == 200 { return "连接成功 \(body)" }
+            let reply = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+            let message = reply?["message"] as? String ?? ""
+            if code == 200 { return message.isEmpty ? "连接成功" : "连接成功 · \(message)" }
             if code == 401 { return "令牌不正确" }
             return "服务器返回 \(code)"
         } catch {
