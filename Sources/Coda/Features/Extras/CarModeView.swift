@@ -47,6 +47,7 @@ struct CarModeView: View {
     @EnvironmentObject private var account: AccountStore
     @ObservedObject private var cursor = PlayerService.shared.lyricsCursor
     @ObservedObject private var nas = NASUploader.shared
+    @EnvironmentObject private var settings: SettingsManager
 
     var body: some View {
         GeometryReader { geometry in
@@ -185,21 +186,68 @@ struct CarModeView: View {
         .multilineTextAlignment(alignment == .center ? .center : .leading)
     }
 
-    @ViewBuilder
+    /// The current lyric line (big) and the next one (small). The cursor's
+    /// index counts `synchronizedLines`, which can differ from `lines` when a
+    /// source supplies its own timeline.
     private func lyricLine(alignment: HorizontalAlignment) -> some View {
-        let lines = player.lyrics?.lines ?? []
-        let text: String = {
-            guard let index = cursor.activeIndex, lines.indices.contains(index) else { return " " }
-            return lines[index].text
+        let lines = player.lyrics?.synchronizedLines ?? []
+        let current: Int? = {
+            guard let index = cursor.activeIndex, lines.indices.contains(index) else { return nil }
+            return index
         }()
-        Text(text)
-            .font(.system(size: 24, weight: .semibold))
-            .foregroundStyle(Theme.accent)
-            .lineLimit(2)
-            .minimumScaleFactor(0.7)
-            .multilineTextAlignment(alignment == .center ? .center : .leading)
-            .frame(maxWidth: .infinity, alignment: alignment == .center ? .center : .leading)
-            .animation(.easeInOut(duration: 0.25), value: text)
+        let main: String
+        let next: String
+        var translation: String?
+        var dimmed = false
+        if let lyrics = player.lyrics, lyrics.isInstrumental {
+            main = "纯音乐，请欣赏"; next = ""; dimmed = true
+        } else if lines.isEmpty {
+            main = player.lyricsSourceLoading ? "歌词加载中…" : "暂无歌词"
+            next = ""
+            dimmed = true
+        } else if let current {
+            main = lines[current].text
+            next = Self.nextText(after: current, in: lines)
+            if settings.showLyricsTranslation, let text = lines[current].translation, !text.isEmpty {
+                translation = text
+            }
+        } else {
+            // Before the first line (intro) or between verses: show what comes next.
+            let upcoming = lines.firstIndex { $0.time > cursor.playbackTime } ?? (lines.count - 1)
+            main = lines[upcoming].text
+            next = Self.nextText(after: upcoming, in: lines)
+            dimmed = true
+        }
+        let frameAlignment: Alignment = alignment == .center ? .center : .leading
+        let textAlignment: TextAlignment = alignment == .center ? .center : .leading
+        return VStack(alignment: alignment, spacing: 6) {
+            Text(main.isEmpty ? "♪" : main)
+                .font(.system(size: 26, weight: .bold))
+                .foregroundStyle(dimmed ? Color.white.opacity(0.55) : Theme.accent)
+                .lineLimit(2)
+                .minimumScaleFactor(0.6)
+            if let translation {
+                Text(translation)
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.75))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            if !next.isEmpty {
+                Text(next)
+                    .font(.system(size: 19, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.5))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+        }
+        .multilineTextAlignment(textAlignment)
+        .frame(maxWidth: .infinity, alignment: frameAlignment)
+        .animation(.easeInOut(duration: 0.25), value: main)
+    }
+
+    private static func nextText(after index: Int, in lines: [TimedLyricLine]) -> String {
+        lines.dropFirst(index + 1).first { !$0.text.trimmingCharacters(in: .whitespaces).isEmpty }?.text ?? ""
     }
 
     private func transportControls(width: CGFloat, compact: Bool) -> some View {
