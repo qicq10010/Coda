@@ -61,7 +61,7 @@ struct ExtrasSettingsSections: View {
             Toggle(isOn: $settings.nasPlayback) {
                 VStack(alignment: .leading, spacing: Theme.Spacing.tight) {
                     Text("放不了时从 NAS 找")
-                    Text("没版权或只有试听的歌，先在 NAS 曲库里找同一首来播")
+                    Text("在线播放不了的歌，先在 NAS 曲库里找同一首")
                         .font(Theme.Typography.caption)
                         .foregroundStyle(.secondary)
                 }
