@@ -116,6 +116,7 @@ final class SettingsManager: ObservableObject {
         static let nasPlayback = "settings.nasPlayback"
         static let autoSaveLikedToNAS = "settings.autoSaveLikedToNAS"
         static let keepSkippingFailures = "settings.keepSkippingFailures"
+        static let liveActivityLyrics = "settings.liveActivityLyrics"
         #endif
         static let desktopLyricsCentered = "settings.desktopLyricsCentered"
         static let mainWindowAmbientBackground = "settings.showMainWindowAmbientBackground"
@@ -304,6 +305,11 @@ final class SettingsManager: ObservableObject {
     @Published var keepSkippingFailures: Bool {
         didSet { UserDefaults.standard.set(keepSkippingFailures, forKey: Keys.keepSkippingFailures) }
     }
+
+    /// Lyrics on the Dynamic Island and lock screen (Live Activity).
+    @Published var liveActivityLyrics: Bool {
+        didSet { UserDefaults.standard.set(liveActivityLyrics, forKey: Keys.liveActivityLyrics) }
+    }
     #endif
 
     /// 播放页是否跟随封面变色。关了播放页就用主题的颜色。
@@ -384,6 +390,7 @@ final class SettingsManager: ObservableObject {
         nasPlayback = defaults.object(forKey: Keys.nasPlayback) as? Bool ?? true
         autoSaveLikedToNAS = defaults.bool(forKey: Keys.autoSaveLikedToNAS)
         keepSkippingFailures = defaults.bool(forKey: Keys.keepSkippingFailures)
+        liveActivityLyrics = defaults.object(forKey: Keys.liveActivityLyrics) as? Bool ?? true
         #endif
         desktopLyricsCentered = defaults.object(forKey: Keys.desktopLyricsCentered) as? Bool ?? false
         coverReactiveColors = defaults.object(forKey: Keys.coverReactiveColors) as? Bool ?? true

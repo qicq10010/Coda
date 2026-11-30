@@ -81,6 +81,14 @@ struct ExtrasSettingsSections: View {
         }
 
         Section {
+            Toggle(isOn: $settings.liveActivityLyrics) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.tight) {
+                    Text("灵动岛与锁屏歌词")
+                    Text("播放时在灵动岛和锁屏显示当前歌词，长按灵动岛可展开")
+                        .font(Theme.Typography.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
             Toggle(isOn: $settings.keepSkippingFailures) {
                 VStack(alignment: .leading, spacing: Theme.Spacing.tight) {
                     Text("一直跳过放不了的歌")

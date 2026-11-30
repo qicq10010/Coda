@@ -27,6 +27,11 @@ jobs:
           if [ -n "$XC" ]; then sudo xcode-select -s "$XC"; fi
           xcodebuild -version
 
+      - name: Regenerate Xcode project (adds the lyrics Live Activity extension)
+        run: |
+          which xcodegen || brew install xcodegen
+          cd ios && xcodegen generate
+
       - name: Build unsigned iOS IPA
         run: |
           xcodebuild -workspace ios/CodaIOS.xcworkspace -scheme CodaIOS \
@@ -37,6 +42,7 @@ jobs:
             || { grep -E "error:" "$RUNNER_TEMP/build.log" | head -60; exit 1; }
           APP="$RUNNER_TEMP/ios-dd/Build/Products/Release-iphoneos/CodaIOS.app"
           mkdir -p "$RUNNER_TEMP/payload/Payload" dist
+          test -d "$APP/PlugIns/CodaLyricsWidget.appex" || { echo "lyrics widget extension missing"; exit 1; }
           cp -R "$APP" "$RUNNER_TEMP/payload/Payload/"
           (cd "$RUNNER_TEMP/payload" && zip -qry "$GITHUB_WORKSPACE/dist/Coda-Jabari.ipa" Payload)
           ls -la dist/

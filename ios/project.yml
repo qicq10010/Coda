@@ -34,6 +34,8 @@ targets:
     dependencies:
       - package: Coda
         product: CodaCore
+      # Lyrics on the Dynamic Island and lock screen (Live Activity); embedded in PlugIns.
+      - target: CodaLyricsWidget
     settings:
       base:
         # CODE_SIGN_ENTITLEMENTS is deliberately NOT set here. Target-level build
@@ -41,6 +43,40 @@ targets:
         # silently defeat the CarPlay overlay in Config/Shared.xcconfig. The
         # setting lives there instead, behind $(CODA_ENTITLEMENTS_FILE).
         ENABLE_PREVIEWS: YES
+      configs:
+        Debug:
+          DEVELOPMENT_TEAM: 9ZGVJ862WJ
+        Release:
+          DEVELOPMENT_TEAM: M2DXV97G43
+  CodaLyricsWidget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "16.1"
+    sources:
+      - path: CodaLyricsWidget
+      # Shared with the app (CodaCore) so both sides use the same ActivityAttributes.
+      - path: ../Sources/Coda/Features/Extras/LyricsActivityAttributes.swift
+    info:
+      path: CodaLyricsWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Coda 歌词
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_NAME: CodaLyricsWidget
+        PRODUCT_BUNDLE_IDENTIFIER: $(CODA_BUNDLE_IDENTIFIER).LyricsWidget
+        INFOPLIST_FILE: CodaLyricsWidget/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: ""
+        IPHONEOS_DEPLOYMENT_TARGET: "16.1"
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SWIFT_VERSION: "5.0"
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
       configs:
         Debug:
           DEVELOPMENT_TEAM: 9ZGVJ862WJ
