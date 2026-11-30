@@ -110,6 +110,9 @@ final class SettingsManager: ObservableObject {
         #if os(iOS)
         static let keepNowPlayingAwake = "settings.keepNowPlayingAwake"
         static let mixWithOtherApps = "settings.mixWithOtherApps"
+        static let autoPlayOnHeadphones = "settings.autoPlayOnHeadphones"
+        static let nasServerURL = "settings.nasServerURL"
+        static let nasToken = "settings.nasToken"
         #endif
         static let desktopLyricsCentered = "settings.desktopLyricsCentered"
         static let mainWindowAmbientBackground = "settings.showMainWindowAmbientBackground"
@@ -267,6 +270,21 @@ final class SettingsManager: ObservableObject {
     @Published var mixWithOtherApps: Bool {
         didSet { UserDefaults.standard.set(mixWithOtherApps, forKey: Keys.mixWithOtherApps) }
     }
+
+    /// Resume playback when headphones, a Bluetooth headset or a car stereo
+    /// becomes the output, or when the app is opened while one is connected.
+    @Published var autoPlayOnHeadphones: Bool {
+        didSet { UserDefaults.standard.set(autoPlayOnHeadphones, forKey: Keys.autoPlayOnHeadphones) }
+    }
+
+    /// Base URL of the self-hosted receiver (Extras/nas-receiver), e.g. https://nas.example.com:9600
+    @Published var nasServerURL: String {
+        didSet { UserDefaults.standard.set(nasServerURL, forKey: Keys.nasServerURL) }
+    }
+
+    @Published var nasToken: String {
+        didSet { UserDefaults.standard.set(nasToken, forKey: Keys.nasToken) }
+    }
     #endif
 
     /// Lock the desktop-lyrics capsule to the horizontal centre of the screen
@@ -336,6 +354,9 @@ final class SettingsManager: ObservableObject {
         #if os(iOS)
         keepNowPlayingAwake = defaults.bool(forKey: Keys.keepNowPlayingAwake)
         mixWithOtherApps = defaults.bool(forKey: Keys.mixWithOtherApps)
+        autoPlayOnHeadphones = defaults.bool(forKey: Keys.autoPlayOnHeadphones)
+        nasServerURL = defaults.string(forKey: Keys.nasServerURL) ?? ""
+        nasToken = defaults.string(forKey: Keys.nasToken) ?? ""
         #endif
         desktopLyricsCentered = defaults.object(forKey: Keys.desktopLyricsCentered) as? Bool ?? false
         defaults.set(false, forKey: Keys.mainWindowAmbientBackground)

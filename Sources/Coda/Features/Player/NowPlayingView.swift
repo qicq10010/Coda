@@ -1611,6 +1611,12 @@ struct NowPlayingTrackMoreMenu: View {
         #if os(iOS)
         Divider()
         SleepTimerMenu(player: player)
+        Button { CarModeController.shared.open() } label: {
+            Label("车载模式", systemImage: "car.fill")
+        }
+        Button { Task { await NASUploader.shared.saveCurrentTrack() } } label: {
+            Label("存到 NAS", systemImage: "externaldrive.badge.plus")
+        }
         #endif
         Divider()
         if track.album.id != 0 {
@@ -1650,6 +1656,12 @@ struct NowPlayingTrackMoreMenu: View {
         #if os(iOS)
         Divider()
         SleepTimerMenu(player: player)
+        Button { CarModeController.shared.open() } label: {
+            Label("车载模式", systemImage: "car.fill")
+        }
+        Button { Task { await NASUploader.shared.saveCurrentTrack() } } label: {
+            Label("存到 NAS", systemImage: "externaldrive.badge.plus")
+        }
         #endif
 
         Divider()

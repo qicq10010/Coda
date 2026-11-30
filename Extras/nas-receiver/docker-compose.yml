@@ -1,0 +1,19 @@
+services:
+  coda-nas:
+    build:
+      context: .
+      args:
+        PIP_INDEX: https://pypi.tuna.tsinghua.edu.cn/simple
+    container_name: coda-nas
+    restart: unless-stopped
+    # host 网络：直接拿到 NAS 的 IPv4/IPv6，方便 Lucky / 1Panel 反代
+    network_mode: host
+    environment:
+      TOKEN: "改成一串随机字符"   # 和 Coda 设置里填的令牌一致
+      SUBDIR: "Coda"             # 存到 音乐目录/Coda/歌手/专辑/
+      PORT: "9600"
+      MAX_MB: "1024"
+      PUID: "1000"               # 在 NAS 终端执行 id 查看自己的 uid/gid 后改这里
+      PGID: "10"
+    volumes:
+      - /volume3/机械/music:/music

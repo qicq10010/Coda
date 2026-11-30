@@ -2123,6 +2123,9 @@ final class PlayerService: ObservableObject {
                                automaticOrder: false, isFM: isFMMode, progress: progress)
     }
 
+    /// The file or stream the engine is playing now; read by "save to NAS".
+    var currentAudioSourceURL: URL? { engine.sourceURL }
+
     func resume(_ session: PlaybackSession) throws {
         let accountID = AccountStore.shared.authenticatedAccountID
         try session.validateAccess(accountID: accountID)

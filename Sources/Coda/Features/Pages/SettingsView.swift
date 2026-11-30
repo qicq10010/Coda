@@ -69,6 +69,8 @@ struct SettingsView: View {
                     .accessibilityLabel("允许与其他应用同时播放")
                     .accessibilityHint("锁屏、控制中心与车载将不显示播放的歌曲")
                 }
+
+                ExtrasSettingsSections()
                 #endif
 
                 #if os(macOS)

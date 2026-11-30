@@ -802,6 +802,7 @@ public struct IOSMainWindow: View {
     @StateObject private var toasts = ToastCenter.shared
     @StateObject private var updater = IOSUpdater.shared
     @StateObject private var artworkStore = NowPlayingArtworkStore()
+    @ObservedObject private var carMode = CarModeController.shared
     @State private var pendingPlayerDestination: (() -> Void)?
     @Namespace private var nowPlayingTransition
     @Environment(\.colorScheme) private var systemColorScheme
@@ -824,6 +825,8 @@ public struct IOSMainWindow: View {
 
     public var body: some View {
         presentationRoot
+            .overlay { CarModeOverlay() }
+            .onOpenURL { CodaURLCommand.handle($0) }
             .environment(\.nowPlayingTransitionNamespace, nowPlayingTransition)
             .modifier(OfflinePlaybackAlert(player: player, onDownloads: { openDestination(.downloaded) }, enabled: !player.showNowPlaying))
             .modifier(MeteredDownloadAlert(enabled: !player.showNowPlaying))
@@ -840,7 +843,7 @@ public struct IOSMainWindow: View {
             .environment(\.openLogin, { showLogin = true })
             .environment(\.openDestination, openDestination)
             .modifier(PlaybackLifecycle())
-            .modifier(ScreenAwake(enabled: settings.keepNowPlayingAwake && player.showNowPlaying))
+            .modifier(ScreenAwake(enabled: (settings.keepNowPlayingAwake && player.showNowPlaying) || carMode.isPresented))
             .task {
                 // Prepare independently of authentication/download setup and page transitions.
                 _ = await ArtworkFlowRenderer.prepared()
@@ -848,6 +851,7 @@ public struct IOSMainWindow: View {
             .task {
                 await DownloadManager.shared.start()
                 await account.bootstrap()
+                await HeadphoneAutoPlay.shared.start()
                 if settings.autoCheckUpdates {
                     IOSUpdater.shared.check(interactive: false)
                 }
