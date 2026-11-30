@@ -37,22 +37,9 @@ iOS 不允许 App 被蓝牙连接直接唤醒，所以还需要一条自动化�
 
 Coda 已经在后台运行时，连上耳机也会直接继续播放。
 
-## 三、NAS 接收服务（绿联 NAS）
+## 三、NAS 服务
 
-把 `Extras/nas-receiver` 整个文件夹传到 NAS，例如 `/volume3/docker/coda-nas/`，然后：
-
-1. 编辑 `docker-compose.yml`：
-   - `TOKEN` 改成一串随机字符；
-   - `PUID` / `PGID` 改成你 NAS 账号的（SSH 里执行 `id` 查看），这样存进去的文件你能直接管理；
-   - 音乐目录映射默认 `/volume3/机械/music:/music`，歌会存到 `music/Coda/歌手/专辑/`。
-2. 在该目录执行 `docker compose up -d --build`（或用绿联 Docker 的 “项目” 导入这个 compose）。
-3. 局域网测试：Coda 设置 → NAS → 地址填 `http://NAS局域网IP:9600`，令牌填 TOKEN → 测试连接。
-4. 外网用：在 Lucky / 1Panel 加一条反代到 `127.0.0.1:9600`，例如 `https://coda.qicq.xyz`。
-   **注意把反代的上传大小限制调大**（Nginx `client_max_body_size 1024m;`），否则无损歌曲会报 413。
-
-存进去的歌会出现在 any-listen 等读同一目录的服务里。同一首歌重复上传会提示 “NAS 里已有”。
-
-> 汽水音乐等平台的音频仅供个人收藏，不要外传。
+见 [nas-receiver/README.md](nas-receiver/README.md)。
 
 ## 改动的文件
 
