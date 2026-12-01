@@ -125,15 +125,17 @@ final class LyricsActivityController {
         } else if lines.isEmpty {
             line = player.lyricsSourceLoading ? "歌词加载中…" : (track?.name ?? "")
         } else if let index = player.lyricsCursor.activeIndex, lines.indices.contains(index) {
-            line = lines[index].text
-            next = Self.nonEmpty(after: index, in: lines)
+            let texts = LyricLineDisplay.texts(at: index, in: lines)
+            line = texts.current
+            next = texts.next
             if SettingsManager.shared.showLyricsTranslation, let text = lines[index].translation, !text.isEmpty {
                 translation = text
             }
         } else {
             let upcoming = lines.firstIndex { $0.time > player.lyricsCursor.playbackTime } ?? (lines.count - 1)
-            line = lines[upcoming].text
-            next = Self.nonEmpty(after: upcoming, in: lines)
+            let texts = LyricLineDisplay.texts(at: upcoming, in: lines)
+            line = texts.current
+            next = texts.next
         }
         let progress = max(0, player.progress)
         let duration = max(player.duration, 0)

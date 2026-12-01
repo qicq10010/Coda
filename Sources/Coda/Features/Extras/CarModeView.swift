@@ -206,16 +206,18 @@ struct CarModeView: View {
             next = ""
             dimmed = true
         } else if let current {
-            main = lines[current].text
-            next = Self.nextText(after: current, in: lines)
+            let texts = LyricLineDisplay.texts(at: current, in: lines)
+            main = texts.current
+            next = texts.next
             if settings.showLyricsTranslation, let text = lines[current].translation, !text.isEmpty {
                 translation = text
             }
         } else {
             // Before the first line (intro) or between verses: show what comes next.
             let upcoming = lines.firstIndex { $0.time > cursor.playbackTime } ?? (lines.count - 1)
-            main = lines[upcoming].text
-            next = Self.nextText(after: upcoming, in: lines)
+            let texts = LyricLineDisplay.texts(at: upcoming, in: lines)
+            main = texts.current
+            next = texts.next
             dimmed = true
         }
         let frameAlignment: Alignment = alignment == .center ? .center : .leading
