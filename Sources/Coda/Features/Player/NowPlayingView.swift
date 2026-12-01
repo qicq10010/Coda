@@ -1550,8 +1550,8 @@ struct NowPlayingTrackMoreMenu: View {
     #if os(macOS)
     @EnvironmentObject private var settings: SettingsManager
     @State private var showsMorePopover = false
-    @State private var showsAddToPlaylist = false
     #endif
+    @State private var showsAddToPlaylist = false
 
     var body: some View {
         #if os(macOS)
