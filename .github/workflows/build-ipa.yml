@@ -63,6 +63,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag -R "$GITHUB_REPOSITORY" || true
+          VERSION=$(sed -n 's/^MARKETING_VERSION = //p' "Sources/iOS&iPadOS/Config/Shared.xcconfig")
           gh release create latest dist/Coda-Jabari.ipa -R "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" --title "Coda (Jabari) $(date +%F)" \
+            --target "$GITHUB_SHA" --title "Coda NAS 版 v$VERSION（$(date +%F)）" \
             --notes "修改版自动构建：连耳机 / 车机自动播放、车载模式、存到 NAS、coda:// 链接、主题。未签名，用爱思助手 / Sideloadly / 轻松签安装。功能说明见仓库首页。"
