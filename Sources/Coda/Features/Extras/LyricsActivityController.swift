@@ -116,6 +116,10 @@ final class LyricsActivityController {
             }
             guard next != lastState else { return }
             await Self.update(activity, state: next)
+            if next.title != lastState?.title {
+                // One line per song: shows whether background updates still go out.
+                PlaybackLog.shared.add("灵动岛歌词切换到：\(next.title)")
+            }
             lastState = next
             reportedInactive = false
             return
