@@ -854,7 +854,6 @@ public struct IOSMainWindow: View {
                 await DownloadManager.shared.start()
                 await account.bootstrap()
                 await HeadphoneAutoPlay.shared.start()
-                if #available(iOS 16.1, *) { LyricsActivityController.shared.start() }
                 if settings.autoCheckUpdates {
                     IOSUpdater.shared.check(interactive: false)
                 }

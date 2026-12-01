@@ -37,11 +37,6 @@
             </array>
         </dict>
     </array>
-    <!-- Lyrics on the Dynamic Island and lock screen. -->
-    <key>NSSupportsLiveActivities</key>
-    <true/>
-    <key>NSSupportsLiveActivitiesFrequentUpdates</key>
-    <true/>
     <key>NSLocalNetworkUsageDescription</key>
     <string>用于把歌曲存到局域网里的 NAS。</string>
     <key>NSAppTransportSecurity</key>

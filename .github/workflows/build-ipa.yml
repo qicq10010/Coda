@@ -27,11 +27,6 @@ jobs:
           if [ -n "$XC" ]; then sudo xcode-select -s "$XC"; fi
           xcodebuild -version
 
-      - name: Regenerate Xcode project (adds the lyrics Live Activity extension)
-        run: |
-          which xcodegen || brew install xcodegen
-          cd ios && xcodegen generate
-
       - name: Build unsigned iOS IPA
         run: |
           xcodebuild -workspace ios/CodaIOS.xcworkspace -scheme CodaIOS \
@@ -42,7 +37,6 @@ jobs:
             || { grep -E "error:" "$RUNNER_TEMP/build.log" | head -60; exit 1; }
           APP="$RUNNER_TEMP/ios-dd/Build/Products/Release-iphoneos/CodaIOS.app"
           mkdir -p "$RUNNER_TEMP/payload/Payload" dist
-          test -d "$APP/PlugIns/CodaLyricsWidget.appex" || { echo "lyrics widget extension missing"; exit 1; }
           cp -R "$APP" "$RUNNER_TEMP/payload/Payload/"
           (cd "$RUNNER_TEMP/payload" && zip -qry "$GITHUB_WORKSPACE/dist/Coda-Jabari.ipa" Payload)
           ls -la dist/
@@ -66,4 +60,4 @@ jobs:
           VERSION=$(sed -n 's/^MARKETING_VERSION = //p' "Sources/iOS&iPadOS/Config/Shared.xcconfig")
           gh release create latest dist/Coda-Jabari.ipa -R "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" --title "Coda NAS 版 v${VERSION}（$(date +%F)）" \
-            --notes "修改版自动构建：连耳机 / 车机自动播放、车载模式、存到 NAS、coda:// 链接、主题。未签名，用爱思助手 / Sideloadly / 轻松签安装。功能说明见仓库首页。"
+            --notes "修改版自动构建：NAS 曲库、连耳机 / 车机自动播放、车载模式、coda:// 链接、主题。未签名，用爱思助手 / Sideloadly / 轻松签安装。功能说明见仓库首页。"
