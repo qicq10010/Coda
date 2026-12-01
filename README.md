@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  v0.1.5 · iOS / iPadOS 16+ · 开源免费 ·
+  v0.1.51 · iOS / iPadOS 16+ · 开源免费 ·
   <a href="https://github.com/qicq10010/Coda/releases/download/latest/Coda-Jabari.ipa"><b>下载 IPA</b></a> ·
   <a href="Extras/nas-receiver/README.md"><b>NAS 部署教程</b></a>
 </p>
@@ -72,6 +72,10 @@ iOS 不允许 App 被蓝牙连接直接唤醒，需要一条快捷指令自动�
 1. 快捷指令 → 自动化 → 新建 → **蓝牙** → 勾选车机和耳机 → 已连接 → **立即运行**
 2. 动作只放一个：**打开 URL** → `coda://play`（想直接进车载模式填 `coda://car`）
 3. 在 Coda 的 “设置 → 耳机与车载” 打开 “连接耳机或车机时自动播放”
+
+## 更新记录
+
+见 [Extras/RELEASE_NOTES.md](Extras/RELEASE_NOTES.md)（也显示在[下载页](https://github.com/qicq10010/Coda/releases/latest)）。
 
 ## 与原版的区别
 

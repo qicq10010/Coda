@@ -51,8 +51,6 @@ struct NowPlayingView: View {
     #endif
 
     @Environment(\.accessibilityReduceMotion) private var reducePlayerMotion
-    /// 封面变色的脉动（跟着音频低频走）。
-    @StateObject private var coverPulse = CoverPulseModel()
     @ObservedObject private var codaTheme = CodaThemeManager.shared
     @ScaledMetric(relativeTo: .title3) private var iPadMetadataHeight: CGFloat = 56
     #if os(iOS)
@@ -203,8 +201,9 @@ struct NowPlayingView: View {
 
     /// 播放页按钮颜色：开着封面变色且有封面时用封面主色（跟着律动微亮），否则用主题强调色。
     private var playerAccent: Color {
-        CoverReactiveAccent.color(colors: colors, enabled: settings.coverReactiveColors,
-                                  pulse: coverPulse.pulse)
+        // No audio pulse here: it re-rendered the whole player many times a second,
+        // which made an open "···" menu stutter and jump back while scrolling.
+        CoverReactiveAccent.color(colors: colors, enabled: settings.coverReactiveColors, pulse: 0)
     }
 
     private var backdrop: some View {
@@ -1452,7 +1451,7 @@ private struct NowPlayingTrackInfoRow: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
 
                     if let track = player.currentTrack {
-                        if movesMoreToDeviceRow {
+                        if movesMoreToDeviceRow, !Self.isPhone {
                             addToPlaylistButton
                         }
                         favoriteButton(for: track)
@@ -1493,6 +1492,15 @@ private struct NowPlayingTrackInfoRow: View {
         .multilineTextAlignment(textAlignment)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("immersiveTrackMetadata")
+    }
+
+    /// iPhone moves "添加到歌单" into the "···" menu; beside the title it covered lyrics.
+    private static var isPhone: Bool {
+        #if os(iOS)
+        UIDevice.current.userInterfaceIdiom == .phone
+        #else
+        false
+        #endif
     }
 
     private var addToPlaylistButton: some View {
@@ -1542,6 +1550,7 @@ struct NowPlayingTrackMoreMenu: View {
     #if os(macOS)
     @EnvironmentObject private var settings: SettingsManager
     @State private var showsMorePopover = false
+    @State private var showsAddToPlaylist = false
     #endif
 
     var body: some View {
@@ -1586,6 +1595,9 @@ struct NowPlayingTrackMoreMenu: View {
         } label: {
             moreButtonLabel
         }
+        .sheet(isPresented: $showsAddToPlaylist) {
+            AddToPlaylistSheet(track: track)
+        }
         .menuOrder(.fixed)
         .tint(.white)
         .preferredColorScheme(.dark)
@@ -1596,6 +1608,28 @@ struct NowPlayingTrackMoreMenu: View {
         .accessibilityIdentifier(accessibilityID)
         #endif
     }
+
+    #if os(iOS)
+    /// This fork's entries, kept short so the menu rarely needs scrolling.
+    @ViewBuilder
+    private var extrasMenuItems: some View {
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            Button { showsAddToPlaylist = true } label: {
+                Label("添加到歌单", systemImage: "text.badge.plus")
+            }
+        }
+        Menu {
+            Button { CarModeController.shared.open() } label: {
+                Label("车载模式", systemImage: "car.fill")
+            }
+            Button { Task { await NASUploader.shared.saveCurrentTrack() } } label: {
+                Label("存到 NAS", systemImage: "externaldrive.badge.plus")
+            }
+        } label: {
+            Label("车载与 NAS", systemImage: "car.fill")
+        }
+    }
+    #endif
 
     private var moreButtonLabel: some View {
         Image(systemName: "ellipsis")
@@ -1627,12 +1661,7 @@ struct NowPlayingTrackMoreMenu: View {
         #if os(iOS)
         Divider()
         SleepTimerMenu(player: player)
-        Button { CarModeController.shared.open() } label: {
-            Label("车载模式", systemImage: "car.fill")
-        }
-        Button { Task { await NASUploader.shared.saveCurrentTrack() } } label: {
-            Label("存到 NAS", systemImage: "externaldrive.badge.plus")
-        }
+        extrasMenuItems
         #endif
         Divider()
         if track.album.id != 0 {
@@ -1672,12 +1701,7 @@ struct NowPlayingTrackMoreMenu: View {
         #if os(iOS)
         Divider()
         SleepTimerMenu(player: player)
-        Button { CarModeController.shared.open() } label: {
-            Label("车载模式", systemImage: "car.fill")
-        }
-        Button { Task { await NASUploader.shared.saveCurrentTrack() } } label: {
-            Label("存到 NAS", systemImage: "externaldrive.badge.plus")
-        }
+        extrasMenuItems
         #endif
 
         Divider()
