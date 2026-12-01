@@ -57,14 +57,31 @@ final class LyricsActivityController {
     }
 
     private func scheduleUpdate() {
+        // A sync already in flight must not be cancelled: cancelling the task
+        // that awaits `activity.update` can drop the update while `lastState`
+        // already holds the new song, which left the previous song's lyrics on
+        // screen. Instead, ask for one more pass once it finishes.
+        if syncing {
+            needsAnotherSync = true
+            return
+        }
         pendingUpdate?.cancel()
         pendingUpdate = Task { @MainActor [weak self] in
             // Several publishers fire together on a track change.
             try? await Task.sleep(for: .milliseconds(150))
-            guard !Task.isCancelled else { return }
-            await self?.sync()
+            guard !Task.isCancelled, let self else { return }
+            self.syncing = true
+            repeat {
+                self.needsAnotherSync = false
+                await self.sync()
+            } while self.needsAnotherSync
+            self.syncing = false
         }
     }
+
+    private var syncing = false
+    private var needsAnotherSync = false
+    private var reportedInactive = false
 
     private func sync() async {
         let player = PlayerService.shared
@@ -98,9 +115,16 @@ final class LyricsActivityController {
                 if state.isPlaying { next.pausedProgress = last.pausedProgress }
             }
             guard next != lastState else { return }
-            lastState = next
             await Self.update(activity, state: next)
+            lastState = next
+            reportedInactive = false
             return
+        }
+        if let activity, !reportedInactive {
+            reportedInactive = true
+            PlaybackLog.shared.add("灵动岛歌词已失效（状态：\(String(describing: activity.activityState))），回到 App 后会重新开始")
+            self.activity = nil
+            lastState = nil
         }
         // Start only while playing and in the foreground (an ActivityKit rule).
         guard player.isPlaying, UIApplication.shared.applicationState == .active else { return }
