@@ -87,9 +87,19 @@ final class LyricsActivityController {
         }
 
         if let activity, activity.activityState == .active {
-            guard state != lastState || Self.drifted(state, lastState) else { return }
-            lastState = state
-            await Self.update(activity, state: state)
+            // The song's start time is recomputed from the clock on every call, so
+            // a raw comparison always differs and every tick became an update.
+            // iOS throttles a Live Activity that updates that often, which froze
+            // the lyrics. Keep the old timing unless the user actually seeked.
+            var next = state
+            if let last = lastState, !Self.drifted(state, last) {
+                next.songStart = last.songStart
+                next.songEnd = last.songEnd
+                if state.isPlaying { next.pausedProgress = last.pausedProgress }
+            }
+            guard next != lastState else { return }
+            lastState = next
+            await Self.update(activity, state: next)
             return
         }
         // Start only while playing and in the foreground (an ActivityKit rule).
@@ -157,8 +167,12 @@ final class LyricsActivityController {
     /// A seek moves the song's start time; small clock jitter does not count.
     private static func drifted(_ new: CodaLyricsAttributes.ContentState,
                                 _ old: CodaLyricsAttributes.ContentState?) -> Bool {
-        guard let old, let a = new.songStart, let b = old.songStart else { return false }
-        return abs(a.timeIntervalSince(b)) > 2
+        guard let old else { return true }
+        switch (new.songStart, old.songStart) {
+        case let (a?, b?): return abs(a.timeIntervalSince(b)) > 2
+        case (nil, nil): return false
+        default: return true  // started or stopped
+        }
     }
 
     private static func nonEmpty(after index: Int, in lines: [TimedLyricLine]) -> String {
