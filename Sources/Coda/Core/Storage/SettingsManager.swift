@@ -39,6 +39,34 @@ enum AudioQuality: String, CaseIterable, Identifiable {
     }
 }
 
+/// Downloads come from custom sources, which offer only the unified tiers.
+enum DownloadQuality: String, CaseIterable, Identifiable {
+    case followPlayback
+    case standard
+    case exhigh
+    case lossless
+    case hires
+
+    var id: String { rawValue }
+
+    /// Nil follows the playback preference.
+    var fixedQuality: AudioQuality? {
+        switch self {
+        case .followPlayback: return nil
+        case .standard: return .standard
+        case .exhigh: return .exhigh
+        case .lossless: return .lossless
+        case .hires: return .hires
+        }
+    }
+
+    var displayName: String {
+        fixedQuality.map { AudioQualityOption.unifiedTitle(quality: $0) } ?? String(localized: "跟随播放音质")
+    }
+
+    static var fixedChoices: [DownloadQuality] { allCases.filter { $0 != .followPlayback } }
+}
+
 enum AppAppearance: String, CaseIterable, Identifiable {
     case auto, light, dark
 
@@ -88,6 +116,8 @@ final class SettingsManager: ObservableObject {
     enum Keys {
         static let quality = "settings.audioQuality"
         static let highestQuality = "settings.alwaysHighestAudioQuality"
+        static let autoPreferSource = "settings.autoPreferSource"
+        static let downloadQuality = "settings.downloadQuality"
         static let appearance = "settings.appearance"
         static let showTranslation = "settings.showLyricsTranslation"
         static let showRomaji = "settings.showLyricsRomaji"  // migrated to `annotation`
@@ -116,6 +146,7 @@ final class SettingsManager: ObservableObject {
         static let nasPlayback = "settings.nasPlayback"
         static let autoSaveLikedToNAS = "settings.autoSaveLikedToNAS"
         static let keepSkippingFailures = "settings.keepSkippingFailures"
+        static let shakeToRotate = "settings.shakeToRotate"
         #endif
         static let desktopLyricsCentered = "settings.desktopLyricsCentered"
         static let mainWindowAmbientBackground = "settings.showMainWindowAmbientBackground"
@@ -138,11 +169,29 @@ final class SettingsManager: ObservableObject {
         alwaysHighestAudioQuality ? .jymaster : audioQuality
     }
 
+    /// Kept per device: what fits one device's storage may not fit another's.
+    @Published var downloadQuality: DownloadQuality {
+        didSet { UserDefaults.standard.set(downloadQuality.rawValue, forKey: Keys.downloadQuality) }
+    }
+
+    /// The level new downloads request. Following playback maps "always
+    /// highest" to the best tier a custom source can serve.
+    var preferredDownloadQuality: AudioQuality {
+        if let fixed = downloadQuality.fixedQuality { return fixed }
+        return alwaysHighestAudioQuality ? .hires : audioQuality
+    }
+
     static let audioCacheSizeRangeMB = 100...10_000
     static let audioCacheSizeStepMB = 100
 
     /// Use locally stored audio files before resolving a remote source and
     /// retain completed remote playback for future requests.
+    /// Compares the platform's stream with the custom sources whenever a
+    /// song starts, and moves to a custom source that serves a higher tier.
+    @Published var autoPreferSource: Bool {
+        didSet { UserDefaults.standard.set(autoPreferSource, forKey: Keys.autoPreferSource) }
+    }
+
     @Published var enableAudioCache: Bool {
         didSet { UserDefaults.standard.set(enableAudioCache, forKey: Keys.enableAudioCache) }
     }
@@ -175,8 +224,10 @@ final class SettingsManager: ObservableObject {
         }
     }
 
-    // Retain the legacy sync value, but appearance now always follows the system.
-    @Published private(set) var appearance: AppAppearance = .auto
+    /// Light, dark, or following the system. Per device: never taken from sync.
+    @Published var appearance: AppAppearance {
+        didSet { UserDefaults.standard.set(appearance.rawValue, forKey: Keys.appearance) }
+    }
 
 
     @Published var showLyricsTranslation: Bool {
@@ -304,6 +355,12 @@ final class SettingsManager: ObservableObject {
     @Published var keepSkippingFailures: Bool {
         didSet { UserDefaults.standard.set(keepSkippingFailures, forKey: Keys.keepSkippingFailures) }
     }
+
+    /// Shake the device to flip between portrait and landscape, even with
+    /// the system orientation lock on.
+    @Published var shakeToRotate: Bool {
+        didSet { UserDefaults.standard.set(shakeToRotate, forKey: Keys.shakeToRotate) }
+    }
     #endif
 
     /// 播放页是否跟随封面变色。关了播放页就用主题的颜色。
@@ -341,6 +398,8 @@ final class SettingsManager: ObservableObject {
         let defaults = UserDefaults.standard
         audioQuality = defaults.string(forKey: Keys.quality).flatMap(AudioQuality.init) ?? .exhigh
         alwaysHighestAudioQuality = defaults.bool(forKey: Keys.highestQuality)
+        autoPreferSource = defaults.bool(forKey: Keys.autoPreferSource)
+        downloadQuality = defaults.string(forKey: Keys.downloadQuality).flatMap(DownloadQuality.init) ?? .followPlayback
         enableAudioCache = defaults.object(forKey: Keys.enableAudioCache) as? Bool ?? true
         // A size somebody chose stays chosen; the untouched default becomes automatic.
         audioCacheAutomatic = defaults.object(forKey: Keys.audioCacheAutomatic) as? Bool
@@ -350,7 +409,7 @@ final class SettingsManager: ObservableObject {
         let normalizedAudioCacheSizeMB = Self.normalizedAudioCacheSizeMB(storedAudioCacheSizeMB)
         audioCacheSizeMB = normalizedAudioCacheSizeMB
         defaults.set(normalizedAudioCacheSizeMB, forKey: Keys.audioCacheSizeMB)
-        defaults.set(AppAppearance.auto.rawValue, forKey: Keys.appearance)
+        appearance = defaults.string(forKey: Keys.appearance).flatMap(AppAppearance.init) ?? .auto
         defaults.removeObject(forKey: "settings.nowPlayingMode")
         showLyricsTranslation = defaults.object(forKey: Keys.showTranslation) as? Bool ?? true
         // Carry over the old on/off romaji toggle for anyone who had it on.
@@ -384,6 +443,7 @@ final class SettingsManager: ObservableObject {
         nasPlayback = defaults.object(forKey: Keys.nasPlayback) as? Bool ?? true
         autoSaveLikedToNAS = defaults.bool(forKey: Keys.autoSaveLikedToNAS)
         keepSkippingFailures = defaults.bool(forKey: Keys.keepSkippingFailures)
+        shakeToRotate = defaults.bool(forKey: Keys.shakeToRotate)
         #endif
         desktopLyricsCentered = defaults.object(forKey: Keys.desktopLyricsCentered) as? Bool ?? false
         coverReactiveColors = defaults.object(forKey: Keys.coverReactiveColors) as? Bool ?? true
